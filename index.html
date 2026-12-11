@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROYAL BATTLE 2027</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101820;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: gold; }
+canvas {
+  width: 95%;
+  max-width: 600px;
+  background: #356b42;
+  border: 3px solid gold;
+  border-radius: 10px;
+  touch-action: none;
+}
+.controls {
+  margin: 15px auto;
+  display: grid;
+  grid-template-columns: 65px 65px 65px;
+  gap: 8px;
+  justify-content: center;
+}
+button {
+  background: #d6a900;
+  border: 0;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 22px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h1>👑 ROYAL BATTLE 2027</h1>
+<p>Collect 5 crystals to win!</p>
+<p id="score">Crystals: 0 / 5</p>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<div class="controls">
+  <span></span>
+  <button id="up">⬆️</button>
+  <span></span>
+  <button id="left">⬅️</button>
+  <button id="down">⬇️</button>
+  <button id="right">➡️</button>
+</div>
+
+<p id="message">Explore the arena!</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {x:300, y:200, size:18};
+let crystals = [];
+let score = 0;
+let keys = {};
+
+function newCrystal() {
+  return {
+    x: 30 + Math.random()*540,
+    y: 30 + Math.random()*340
+  };
+}
+
+for(let i=0;i<5;i++) crystals.push(newCrystal());
+
+function move(dx,dy) {
+  player.x = Math.max(18,Math.min(582,player.x+dx));
+  player.y = Math.max(18,Math.min(382,player.y+dy));
+}
+
+function draw() {
+  ctx.clearRect(0,0,600,400);
+
+  ctx.fillStyle = "#356b42";
+  ctx.fillRect(0,0,600,400);
+
+  ctx.strokeStyle = "#477d50";
+  for(let x=0;x<600;x+=40) {
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,400);
+    ctx.stroke();
+  }
+
+  for(let c of crystals) {
+    ctx.fillStyle = "#00ffff";
+    ctx.beginPath();
+    ctx.arc(c.x,c.y,10,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "gold";
+  ctx.fillRect(player.x-12,player.y-12,24,24);
+  ctx.fillStyle = "black";
+  ctx.fillText("👑",player.x-11,player.y+5);
+
+  crystals = crystals.filter(c => {
+    let d = Math.hypot(player.x-c.x,player.y-c.y);
+    if(d<25) {
+      score++;
+      document.getElementById("score").innerText =
+        "Crystals: "+score+" / 5";
+      return false;
+    }
+    return true;
+  });
+
+  if(score>=5) {
+    document.getElementById("message").innerText =
+      "🏆 YOU WIN! ROYAL CHAMPION!";
+  }
+}
+
+function loop() {
+  if(keys.up) move(0,-3);
+  if(keys.down) move(0,3);
+  if(keys.left) move(-3,0);
+  if(keys.right) move(3,0);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+["up","down","left","right"].forEach(id=>{
+  let b=document.getElementById(id);
+  b.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[id]=true;
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+    b.addEventListener(ev,()=>keys[id]=false);
+  });
+});
+
+loop();
+</script>
+</body>
+</html>
